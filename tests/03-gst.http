@@ -1,0 +1,212 @@
+### ============================================
+### GST MODULE - COMPLETE TESTING
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczMjE0OTg4LCJpYXQiOjE3NzMxMjg1ODgsImp0aSI6Ijc1N2YzMDY0ZTQ3ODQ5M2JiYzMxMDIxYzY4MWMwZDM5IiwidXNlcl9pZCI6IjIifQ.EfOwSHPMa9WzcvUcA6Xwyu8Xtjw_V1YY1iyzIAmgKXA
+
+### ----------------------------------------------------------------------
+### 1. CREATE GST RATES (POST /gst/)
+### ----------------------------------------------------------------------
+
+### Create CGST+SGST rate (3% each = 6% total)
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Standard GST 6%",
+    "gst_type": "CGST_SGST",
+    "total_rate": 6.00,
+    "cgst_rate": 3.00,
+    "sgst_rate": 3.00,
+    "effective_from": "2026-01-01",
+    "is_active": true,
+    "hsn_code": "7113",
+    "sac_code": "9987",
+    "description": "Standard GST for jewellery"
+}
+
+### Create IGST rate
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "IGST 12%",
+    "gst_type": "IGST",
+    "total_rate": 12.00,
+    "igst_rate": 12.00,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "is_active": true,
+    "hsn_code": "7113",
+    "description": "IGST for inter-state sales"
+}
+
+### Create Nil rated
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Nil Rated",
+    "gst_type": "NIL",
+    "total_rate": 0.00,
+    "effective_from": "2026-01-01",
+    "is_active": true,
+    "description": "Nil rated items"
+}
+
+### Create future rate (will be effective later)
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Future GST 8%",
+    "gst_type": "CGST_SGST",
+    "total_rate": 8.00,
+    "cgst_rate": 4.00,
+    "sgst_rate": 4.00,
+    "effective_from": "2026-04-01",
+    "is_active": true,
+    "hsn_code": "7113"
+}
+
+### ----------------------------------------------------------------------
+### 2. LIST ALL GST RATES (GET /gst/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 3. GET ACTIVE GST RATE (GET /gst/active/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/gst/active/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 4. GET APPLICABLE GST FOR DATE (POST /gst/applicable/)
+### ----------------------------------------------------------------------
+
+### Get applicable for today
+POST {{baseUrl}}/gst/applicable/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "date": "2026-03-10",
+    "hsn_code": "7113"
+}
+
+### Get applicable for future date (should get future rate)
+POST {{baseUrl}}/gst/applicable/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "date": "2026-04-15",
+    "hsn_code": "7113"
+}
+
+### Get applicable for past date
+POST {{baseUrl}}/gst/applicable/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "date": "2025-12-01"
+}
+
+### ----------------------------------------------------------------------
+### 5. GET GST HISTORY (GET /gst/history/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/gst/history/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 6. GET GST HISTORY FOR SPECIFIC DATE
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/gst/history/?date=2026-03-10
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 7. UPDATE GST RATE (PUT /gst/{id}/)
+### ----------------------------------------------------------------------
+# Replace {id} with actual ID
+PUT {{baseUrl}}/gst/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Updated Standard GST 6%",
+    "gst_type": "CGST_SGST",
+    "total_rate": 6.00,
+    "cgst_rate": 3.00,
+    "sgst_rate": 3.00,
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "is_active": true,
+    "hsn_code": "7113",
+    "description": "Updated description"
+}
+
+### ----------------------------------------------------------------------
+### 8. PARTIAL UPDATE GST (PATCH /gst/{id}/)
+### ----------------------------------------------------------------------
+PATCH {{baseUrl}}/gst/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "description": "Patched description"
+}
+
+### ----------------------------------------------------------------------
+### 9. TEST VALIDATION - CGST+SGST MISMATCH (SHOULD FAIL)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Invalid GST",
+    "gst_type": "CGST_SGST",
+    "total_rate": 6.00,
+    "cgst_rate": 4.00,
+    "sgst_rate": 3.00,
+    "effective_from": "2026-01-01",
+    "is_active": true
+}
+# Expected: 400 Bad Request (CGST + SGST must equal total)
+
+### ----------------------------------------------------------------------
+### 10. TEST VALIDATION - EFFECTIVE_TO BEFORE EFFECTIVE_FROM (SHOULD FAIL)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/gst/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Invalid Dates",
+    "gst_type": "IGST",
+    "total_rate": 12.00,
+    "igst_rate": 12.00,
+    "effective_from": "2026-12-31",
+    "effective_to": "2026-01-01",
+    "is_active": true
+}
+# Expected: 400 Bad Request
+
+### ----------------------------------------------------------------------
+### 11. SOFT DELETE GST (DELETE /gst/{id}/)
+### ----------------------------------------------------------------------
+DELETE {{baseUrl}}/gst/4/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 12. VERIFY SOFT DELETE - Should be inactive
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/gst/4/
+Authorization: Bearer {{authToken}}

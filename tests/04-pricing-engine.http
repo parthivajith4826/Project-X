@@ -1,0 +1,237 @@
+### ============================================
+### PRICING ENGINE - COMPLETE TESTING
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczMzc3NDUwLCJpYXQiOjE3NzMyOTEwNTAsImp0aSI6IjFlOTk2OThmMWNkMTRmYTA5YTllNTcxZmZjODU3MWY0IiwidXNlcl9pZCI6IjIifQ.-h0ZpWXOPPK7K0rq16DhCZu6jr0dbJepJ51B_KxCfG8
+
+### First, let's set up test data
+# Create a jewellery design first (assuming you have products module)
+
+### ----------------------------------------------------------------------
+### 1. CALCULATE PRICE FOR JEWELLERY (POST /pricing/calculate/)
+### ----------------------------------------------------------------------
+
+### Test 1: Basic Gold Ring
+### Now this will work without metal_id
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 12.5,
+    "net_weight": 10.0
+}
+
+### Test 2: With all parameters
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 15.0,
+    "net_weight": 12.5,
+    "metal_rate_override": 6600,
+    "making_charge_override": 1200,
+    "wastage_percentage_override": 8.5,
+    "gst_rate_id": 1
+}
+
+### Test 3: Without design_id (custom calculation)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal_id": 1,
+    "purity": "22K",
+    "gross_weight": 20.0,
+    "net_weight": 18.0,
+    "metal_rate_override": 6400
+}
+
+### Test 4: Accessory price calculation
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "is_accessory": true,
+    "fixed_price": 5000,
+    "gst_rate_id": 1,
+    "gross_weight":20,
+    "net_weight":10
+}
+
+### Test 5: With very high wastage
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 25.0,
+    "net_weight": 15.0,
+    "metal_rate_override": 6500,
+    "wastage_percentage_override": 40
+}
+
+### ----------------------------------------------------------------------
+### 2. GET PRICE BREAKUP FOR DESIGN (GET /pricing/breakup/{design_id}/?weight=)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/pricing/breakup/1/?weight=12.5
+Authorization: Bearer {{authToken}}
+
+### With different weight
+GET {{baseUrl}}/pricing/breakup/1/?weight=25.0
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 3. BULK PRICE CALCULATION (POST /pricing/bulk/)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/pricing/bulk/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "items": [
+        {
+            "design_id": 1,
+            "gross_weight": 10.0,
+            "net_weight": 8.5,
+            "metal_rate_override": 6500
+        },
+        {
+            "design_id": 1,
+            "gross_weight": 15.0,
+            "net_weight": 13.0,
+            "metal_rate_override": 6600,
+            "making_charge_override": 1500
+        },
+        {
+            "is_accessory": true,
+            "fixed_price": 3000,
+            "gst_rate_id": 1,
+            "gross_weight": 20,
+            "net_weight":15
+
+        }
+        
+    ]
+}
+
+### ----------------------------------------------------------------------
+### 4. GET PRICING FORMULAS (GET /pricing/formulas/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/pricing/formulas/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 5. TEST EDGE CASES
+### ----------------------------------------------------------------------
+
+### Test 5.1: Zero weight (should fail)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 0,
+    "net_weight": 0,
+    "metal_rate_override": 6500
+}
+# Expected: 400 Bad Request
+
+### Test 5.2: Net weight > gross weight (should fail)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 10,
+    "net_weight": 12,
+    "metal_rate_override": 6500
+}
+# Expected: 400 Bad Request
+
+### Test 5.3: Missing design_id and metal_id (should fail)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "gross_weight": 10,
+    "net_weight": 8
+}
+# Expected: 400 Bad Request
+
+### Test 5.4: Accessory without fixed_price (should fail)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "is_accessory": true
+}
+# Expected: 400 Bad Request
+
+### ----------------------------------------------------------------------
+### 6. TEST WITH LIVE METAL RATES (NO OVERRIDE)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 12.5,
+    "net_weight": 10.0
+}
+
+### ----------------------------------------------------------------------
+### 7. TEST WITH DIFFERENT GST RATES
+### ----------------------------------------------------------------------
+
+### With 6% GST
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 10,
+    "net_weight": 8,
+    "metal_rate_override": 6500,
+    "gst_rate_id": 1
+}
+
+### With 12% GST
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 10,
+    "net_weight": 8,
+    "metal_rate_override": 6500,
+    "gst_rate_id": 2
+}
+
+### ----------------------------------------------------------------------
+### 8. TEST WITH MAKING CHARGE RULES (if configured)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 15,
+    "net_weight": 13.5,
+    "metal_rate_override": 6500
+}

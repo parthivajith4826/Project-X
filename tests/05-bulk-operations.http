@@ -1,0 +1,104 @@
+### ============================================
+### BULK OPERATIONS - COMPLETE TESTING
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczMzc3NDUwLCJpYXQiOjE3NzMyOTEwNTAsImp0aSI6IjFlOTk2OThmMWNkMTRmYTA5YTllNTcxZmZjODU3MWY0IiwidXNlcl9pZCI6IjIifQ.-h0ZpWXOPPK7K0rq16DhCZu6jr0dbJepJ51B_KxCfG8
+
+### ----------------------------------------------------------------------
+### 1. BULK METAL RATE IMPORT
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/metals/rates/bulk/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "rates": [
+        {
+            "metal": 1,
+            "rate": 6700.00,
+            "effective_date": "2026-03-15T10:00:00Z",
+            "source": "BULK",
+            "notes": "Week 1 rates"
+        },
+        {
+            "metal": 1,
+            "rate": 6750.00,
+            "effective_date": "2026-03-16T10:00:00Z",
+            "source": "BULK",
+            "notes": "Week 2 rates"
+        },
+        {
+            "metal": 2,
+            "rate": 6400.00,
+            "effective_date": "2026-03-15T10:00:00Z",
+            "source": "BULK",
+            "notes": "22K rates"
+        },
+        {
+            "metal": 3,
+            "rate": 88.50,
+            "effective_date": "2026-03-15T10:00:00Z",
+            "source": "BULK",
+            "notes": "Silver rates"
+        }
+    ]
+}
+
+### ----------------------------------------------------------------------
+### 2. BULK PRICE CALCULATION FOR MULTIPLE ITEMS
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/pricing/bulk/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "items": [
+        {
+            "design_id": 1,
+            "gross_weight": 10.5,
+            "net_weight": 9.0,
+            "metal_rate_override": 6700
+        },
+        {
+            "design_id": 1,
+            "gross_weight": 15.0,
+            "net_weight": 13.0,
+            "metal_rate_override": 6700
+        },
+        {
+            "design_id": 2,
+            "gross_weight": 20.0,
+            "net_weight": 18.0,
+            "metal_rate_override": 6400
+        },
+        {
+            "is_accessory": true,
+            "fixed_price": 2500,
+            "gst_rate_id": 1
+        },
+        {
+            "is_accessory": true,
+            "fixed_price": 4500,
+            "gst_rate_id": 2
+        }
+    ]
+}
+
+### ----------------------------------------------------------------------
+### 3. CHECK FRESHNESS FOR ALL METALS
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/check-freshness/?threshold_hours=48
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 4. GET ALL LATEST RATES (should show bulk imported rates)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/latest/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 5. GET COMPREHENSIVE HISTORY
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/history/?from_date=2026-03-01&to_date=2026-03-31
+Authorization: Bearer {{authToken}}

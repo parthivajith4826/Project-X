@@ -1,0 +1,193 @@
+### ============================================
+### METAL RATES MODULE - COMPLETE TESTING
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczMjE0OTg4LCJpYXQiOjE3NzMxMjg1ODgsImp0aSI6Ijc1N2YzMDY0ZTQ3ODQ5M2JiYzMxMDIxYzY4MWMwZDM5IiwidXNlcl9pZCI6IjIifQ.EfOwSHPMa9WzcvUcA6Xwyu8Xtjw_V1YY1iyzIAmgKXA
+
+### ----------------------------------------------------------------------
+### 1. ADD METAL RATE (POST /metal-rates/) - INSERT ONLY
+### ----------------------------------------------------------------------
+
+### Add rate for Gold 24K (Metal ID: 1)
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 1,
+    "rate": 6500.50,
+    "effective_date": "2026-03-10T10:00:00Z",
+    "source": "MANUAL",
+    "notes": "Morning rate"
+}
+
+### Add another rate for same metal (different date)
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 1,
+    "rate": 6525.75,
+    "effective_date": "2026-03-11T10:00:00Z",
+    "source": "MANUAL",
+    "notes": "Next day rate"
+}
+
+### Add rate for Gold 22K (Metal ID: 2)
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 2,
+    "rate": 6200.00,
+    "effective_date": "2026-03-10T10:00:00Z",
+    "source": "MANUAL",
+    "notes": "22K rate"
+}
+
+### Add rate for Silver (Metal ID: 3)
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 3,
+    "rate": 85.50,
+    "effective_date": "2026-03-10T10:00:00Z",
+    "source": "MANUAL",
+    "notes": "Silver rate"
+}
+
+### ----------------------------------------------------------------------
+### 2. TRY TO UPDATE RATE - SHOULD FAIL (INSERT ONLY)
+### ----------------------------------------------------------------------
+PUT {{baseUrl}}/metals/rates/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "rate": 7000.00
+}
+# Expected: 405 Method Not Allowed or 400 Bad Request
+
+### ----------------------------------------------------------------------
+### 3. GET LATEST RATES FOR ALL METALS (GET /metal-rates/latest/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/latest/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 4. GET LATEST RATE FOR SPECIFIC METAL (GET /metal-rates/latest/{metal_id}/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/latest/1/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 5. GET RATE HISTORY (GET /metal-rates/history/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/history/?metal_id=1
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 6. GET RATE HISTORY WITH DATE RANGE
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/history/?metal_id=1&from_date=2026-03-01&to_date=2026-03-15
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 7. CHECK RATE FRESHNESS
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/rates/check-freshness/?threshold_hours=24
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 8. BULK IMPORT RATES
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/metals/rates/bulk/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "rates": [
+        {
+            "metal": 1,
+            "rate": 6600.00,
+            "effective_date": "2026-03-12T10:00:00Z",
+            "source": "BULK",
+            "notes": "Bulk import 1"
+        },
+        {
+            "metal": 2,
+            "rate": 6300.00,
+            "effective_date": "2026-03-12T10:00:00Z",
+            "source": "BULK",
+            "notes": "Bulk import 2"
+        },
+        {
+            "metal": 3,
+            "rate": 87.00,
+            "effective_date": "2026-03-12T10:00:00Z",
+            "source": "BULK",
+            "notes": "Bulk import 3"
+        }
+    ]
+}
+
+### ----------------------------------------------------------------------
+### 9. VERIFY METAL CURRENT RATE WAS UPDATED
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/1/
+Authorization: Bearer {{authToken}}
+# current_rate should now be 6600.00
+
+### ----------------------------------------------------------------------
+### 10. TEST VALIDATION - NEGATIVE RATE (SHOULD FAIL)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 1,
+    "rate": -100,
+    "effective_date": "2026-03-10T10:00:00Z",
+    "source": "MANUAL"
+}
+# Expected: 400 Bad Request
+
+### ----------------------------------------------------------------------
+### 11. TEST VALIDATION - FUTURE DATE TOO FAR (SHOULD FAIL)
+### ----------------------------------------------------------------------
+POST {{baseUrl}}/metals/rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "metal": 1,
+  "rate": 7300,
+  "effective_date": "2026-03-10T11:00:00Z",
+  "source": "MANUAL",
+  "notes": "Latest gold rate"
+}
+# Expected: 400 Bad Request (more than 7 days in future)
+
+
+
+
+### ----------------------------------------------------------------------
+### 11. TEST VALIDATION - FUTURE DATE TOO FAR (SHOULD FAIL)
+### ----------
+
+GET {{baseUrl}}/metals/1/
+Authorization: Bearer {{authToken}}
+
+
+### ----------------------------------------------------------------------
+### 11. TEST VALIDATION - FUTURE DATE TOO FAR (SHOULD FAIL)
+### ----------
+
+GET {{baseUrl}}/metals/rates/history/?metal_id=1
+Authorization: Bearer {{authToken}}

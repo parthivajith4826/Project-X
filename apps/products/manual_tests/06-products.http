@@ -1,0 +1,719 @@
+### ============================================
+### PRODUCTS MODULE - COMPLETE API TESTING
+### JEWELLERY TYPES, DESIGNS, ACCESSORIES, COLLECTIONS
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczNDY2OTAxLCJpYXQiOjE3NzMzODA1MDIsImp0aSI6IjQ5YWVhNjhlZTVhZTQ3MjA4YjEzNGU4NGQ3M2RkMjBjIiwidXNlcl9pZCI6IjIifQ.ncvt62YSHiDl8T5mIor8lBfhY1CY1av4FV4qApLDgcQ
+
+### ====================================================================
+### SECTION 1: JEWELLERY TYPES
+### ====================================================================
+
+### 1.1 Create Jewellery Types (POST)
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "nose ring",
+    "code": "nr",
+    "description": "All types of nose rings - from simple bands to diamond studded",
+    "default_making_charge_type": "PER_GRAM",
+    "default_making_charge_value": 450.00,
+    "default_wastage_percent": 5.0,
+    "display_order": 1,
+    "is_active": true
+}
+
+### 1.2 Create Necklace Type
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Necklace",
+    "code": "NK",
+    "description": "Necklaces, chains, pendants sets",
+    "default_making_charge_type": "PERCENTAGE",
+    "default_making_charge_value": 12.00,
+    "default_wastage_percent": 8.0,
+    "display_order": 2,
+    "is_active": true
+}
+
+### 1.3 Create Earring Type
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Earring",
+    "code": "ER",
+    "description": "Earrings - studs, danglers, hoops",
+    "default_making_charge_type": "PER_PIECE",
+    "default_making_charge_value": 800.00,
+    "default_wastage_percent": 6.0,
+    "display_order": 3,
+    "is_active": true
+}
+
+### 1.4 Create Bracelet Type
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Bracelet",
+    "code": "BR",
+    "description": "Bracelets and bangles",
+    "default_making_charge_type": "PER_GRAM",
+    "default_making_charge_value": 500.00,
+    "default_wastage_percent": 7.0,
+    "display_order": 4,
+    "is_active": true
+}
+
+### 1.5 Create Chain Type
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Chain",
+    "code": "CH",
+    "description": "Gold chains - all varieties",
+    "default_making_charge_type": "PER_GRAM",
+    "default_making_charge_value": 400.00,
+    "default_wastage_percent": 4.0,
+    "display_order": 5,
+    "is_active": true
+}
+
+### 1.6 Create Pendant Type
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Pendant",
+    "code": "PD",
+    "description": "Pendants and lockets",
+    "default_making_charge_type": "PER_PIECE",
+    "default_making_charge_value": 600.00,
+    "default_wastage_percent": 5.0,
+    "display_order": 6,
+    "is_active": true
+}
+
+### 1.7 List All Jewellery Types (GET)
+GET {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+
+### 1.8 List Only Active Types (GET)
+GET {{baseUrl}}/products/types/active/
+Authorization: Bearer {{authToken}}
+
+### 1.9 Get Single Type by ID (GET) - Replace {id} with actual ID
+GET {{baseUrl}}/products/types/1/
+Authorization: Bearer {{authToken}}
+
+### 1.10 Update Type (PUT) - Replace {id} with actual ID
+PUT {{baseUrl}}/products/types/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold Ring",
+    "code": "RG",
+    "description": "Updated description - Premium gold rings",
+    "default_making_charge_type": "PER_GRAM",
+    "default_making_charge_value": 500.00,
+    "default_wastage_percent": 5.5,
+    "display_order": 1,
+    "is_active": true
+}
+
+### 1.11 Partial Update Type (PATCH) - Replace {id} with actual ID
+PATCH {{baseUrl}}/products/types/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "default_making_charge_value": 550.00
+}
+
+### 1.12 Soft Delete Type (DELETE) - Replace {id} with actual ID
+DELETE {{baseUrl}}/products/types/11/
+Authorization: Bearer {{authToken}}
+
+### 1.13 Filter Types by Active Status
+GET {{baseUrl}}/products/types/?is_active=true
+Authorization: Bearer {{authToken}}
+
+### 1.14 Search Types by Name/Code
+GET {{baseUrl}}/products/types/?search=Ring
+Authorization: Bearer {{authToken}}
+
+### ====================================================================
+### SECTION 2: JEWELLERY DESIGNS
+### ====================================================================
+
+### 2.1 Generate SKU First (GET) - Check available SKU
+GET {{baseUrl}}/products/designs/sku/generate/?jewellery_type_id=1&metal_id=1&count=5
+Authorization: Bearer {{authToken}}
+
+### 2.2 Generate SKU via POST (with validation)
+POST {{baseUrl}}/products/designs/sku/generate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "jewellery_type_id": 1,
+    "metal_id": 1,
+    "count": 3
+}
+
+### 2.3 Create Gold Ring Design
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Classic Gold Ring",
+    "jewellery_type": 1,
+    "metal": 1,
+    "weight": 8.5,
+    "purity": "22K",
+    "making_charge_type": "PER_GRAM",
+    "making_charge_value": 450,
+    "wastage_percent": 5.0,
+    "has_stones": false,
+    "short_description": "Simple elegant 22K gold ring",
+    "description": "A classic 22K gold ring suitable for daily wear",
+    "is_active": true,
+    "is_featured": true
+}
+
+### 2.4 Create Diamond Ring Design
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Diamond Solitaire Ring",
+    "jewellery_type": 1,
+    "metal": 1,
+    "weight": 6.2,
+    "purity": "18K",
+    "making_charge_type": "PERCENTAGE",
+    "making_charge_value": 15,
+    "wastage_percent": 8.0,
+    "has_stones": true,
+    "stone_weight": 0.5,
+    "stone_type": "Diamond",
+    "stone_count": 1,
+    "short_description": "Elegant diamond solitaire ring",
+    "description": "Beautiful 18K gold ring with 0.5ct diamond",
+    "is_active": true,
+    "is_featured": true
+}
+
+### 2.5 Create Gold Chain Design
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold Rope Chain",
+    "jewellery_type": 5,
+    "metal": 1,
+    "weight": 15.0,
+    "purity": "22K",
+    "making_charge_type": "PER_GRAM",
+    "making_charge_value": 400,
+    "wastage_percent": 4.0,
+    "has_stones": false,
+    "short_description": "22K gold rope chain",
+    "description": "Classic rope chain design, 20 inches length",
+    "is_active": true,
+    "is_featured": true
+}
+
+### 2.6 Create Gold Earring Design
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold Jhumka Earrings",
+    "jewellery_type": 3,
+    "metal": 1,
+    "weight": 12.0,
+    "purity": "22K",
+    "making_charge_type": "PER_PIECE",
+    "making_charge_value": 800,
+    "wastage_percent": 6.0,
+    "has_stones": false,
+    "short_description": "Traditional gold jhumka",
+    "description": "Beautiful traditional jhumka earrings, pair weight 12g",
+    "is_active": true,
+    "is_featured": false
+}
+
+### 2.7 List All Designs (GET)
+GET {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+
+### 2.8 List Designs with Pagination
+GET {{baseUrl}}/products/designs/?page=1&page_size=5
+Authorization: Bearer {{authToken}}
+
+### 2.9 Filter Designs by Type
+GET {{baseUrl}}/products/designs/?jewellery_type=1
+Authorization: Bearer {{authToken}}
+
+### 2.10 Filter Designs by Metal
+GET {{baseUrl}}/products/designs/?metal=1
+Authorization: Bearer {{authToken}}
+
+### 2.11 Filter Designs by Weight Range
+GET {{baseUrl}}/products/designs/?weight_min=5&weight_max=10
+Authorization: Bearer {{authToken}}
+
+### 2.12 Filter Active Designs
+GET {{baseUrl}}/products/designs/?is_active=true
+Authorization: Bearer {{authToken}}
+
+### 2.13 Filter Featured Designs
+GET {{baseUrl}}/products/designs/?is_featured=true
+Authorization: Bearer {{authToken}}
+
+### 2.14 Filter Designs with Stones
+GET {{baseUrl}}/products/designs/?has_stones=true
+Authorization: Bearer {{authToken}}
+
+### 2.15 Search Designs by Name/SKU
+GET {{baseUrl}}/products/designs/?search=Gold
+Authorization: Bearer {{authToken}}
+
+### 2.16 Get Single Design by ID (GET) - Replace {id} with actual ID
+GET {{baseUrl}}/products/designs/1/
+Authorization: Bearer {{authToken}}
+
+### 2.17 Update Design (PUT) - Replace {id} with actual ID
+PUT {{baseUrl}}/products/designs/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Classic Gold Ring - Updated",
+    "jewellery_type": 1,
+    "metal": 1,
+    "weight": 8.5,
+    "purity": "22K",
+    "making_charge_type": "PER_GRAM",
+    "making_charge_value": 475,
+    "wastage_percent": 5.0,
+    "has_stones": false,
+    "short_description": "Updated description - Premium quality",
+    "description": "Premium 22K gold ring with excellent finish",
+    "is_active": true,
+    "is_featured": true
+}
+
+### 2.18 Partial Update Design (PATCH) - Replace {id} with actual ID
+PATCH {{baseUrl}}/products/designs/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "making_charge_value": 500,
+    "is_featured": false
+}
+
+### 2.19 Soft Delete Design (DELETE) - Replace {id} with actual ID
+DELETE {{baseUrl}}/products/designs/3/
+Authorization: Bearer {{authToken}}
+
+### 2.20 Duplicate Design (POST) - Replace {id} with actual ID
+POST {{baseUrl}}/products/designs/1/duplicate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "new_name": "Classic Gold Ring - Copy",
+    "include_accessories": true,
+    "copy_images": true
+}
+
+### 2.21 Bulk Status Update (POST)
+POST {{baseUrl}}/products/designs/bulk-status/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_ids": [1, 2, 4],
+    "is_active": true
+}
+
+### ====================================================================
+### SECTION 3: ACCESSORIES
+### ====================================================================
+
+### 3.1 Create Accessory - Jewelry Box
+POST {{baseUrl}}/products/accessories/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Premium Jewelry Box",
+    "code": "BOX001",
+    "accessory_type": "BOX",
+    "description": "Premium wooden jewelry box with velvet lining",
+    "weight": 500,
+    "price": 1500.00,
+    "gst_rate": 18.00,
+    "is_active": true
+}
+
+### 3.2 Create Accessory - Pouch
+POST {{baseUrl}}/products/accessories/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Velvet Pouch",
+    "code": "PCH001",
+    "accessory_type": "POUCH",
+    "description": "Soft velvet pouch for jewelry",
+    "weight": 50,
+    "price": 250.00,
+    "gst_rate": 18.00,
+    "is_active": true
+}
+
+### 3.3 Create Accessory - Certificate
+POST {{baseUrl}}/products/accessories/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Hallmark Certificate",
+    "code": "CERT001",
+    "accessory_type": "CERTIFICATE",
+    "description": "BIS Hallmark certificate",
+    "price": 100.00,
+    "gst_rate": 18.00,
+    "is_active": true
+}
+
+### 3.4 Create Accessory - Cleaning Cloth
+POST {{baseUrl}}/products/accessories/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Jewelry Cleaning Cloth",
+    "code": "CLN001",
+    "accessory_type": "CLEANING",
+    "description": "Microfiber cleaning cloth",
+    "weight": 20,
+    "price": 150.00,
+    "gst_rate": 18.00,
+    "is_active": true
+}
+
+### 3.5 List All Accessories (GET)
+GET {{baseUrl}}/products/accessories/
+Authorization: Bearer {{authToken}}
+
+### 3.6 Filter Accessories by Type
+GET {{baseUrl}}/products/accessories/?accessory_type=BOX
+Authorization: Bearer {{authToken}}
+
+### 3.7 Search Accessories
+GET {{baseUrl}}/products/accessories/?search=box
+Authorization: Bearer {{authToken}}
+
+### 3.8 Get Single Accessory (GET) - Replace {id} with actual ID
+GET {{baseUrl}}/products/accessories/1/
+Authorization: Bearer {{authToken}}
+
+### 3.9 Update Accessory (PUT) - Replace {id} with actual ID
+PUT {{baseUrl}}/products/accessories/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Premium Jewelry Box - Wooden",
+    "code": "BOX001",
+    "accessory_type": "BOX",
+    "description": "Premium wooden jewelry box with velvet lining and mirror",
+    "weight": 550,
+    "price": 1800.00,
+    "gst_rate": 18.00,
+    "is_active": true
+}
+
+### 3.10 Delete Accessory (DELETE) - Replace {id} with actual ID
+DELETE {{baseUrl}}/products/accessories/4/
+Authorization: Bearer {{authToken}}
+
+### ====================================================================
+### SECTION 4: DESIGN-ACCESSORY RELATIONSHIPS
+### ====================================================================
+
+### 4.1 Add Accessory to Design (POST) - Replace {pk} with design ID
+POST {{baseUrl}}/products/designs/1/add-accessory/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "accessory_id": 1,
+    "quantity": 1
+}
+
+### 4.2 Add Multiple Accessories to Design
+POST {{baseUrl}}/products/designs/1/add-accessory/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "accessory_id": 2,
+    "quantity": 2
+}
+
+### 4.3 Add Certificate to Design
+POST {{baseUrl}}/products/designs/1/add-accessory/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "accessory_id": 3,
+    "quantity": 1
+}
+
+### 4.4 Check Design with Accessories (GET) - See accessories included
+GET {{baseUrl}}/products/designs/1/
+Authorization: Bearer {{authToken}}
+
+### 4.5 Remove Accessory from Design (DELETE) - Replace {pk} with design ID
+DELETE {{baseUrl}}/products/designs/1/remove-accessory/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "accessory_id": 3
+}
+
+### 4.6 Verify Accessory Removed
+GET {{baseUrl}}/products/designs/1/
+Authorization: Bearer {{authToken}}
+
+### ====================================================================
+### SECTION 5: DESIGN COLLECTIONS
+### ====================================================================
+
+### 5.1 Create Collection - Wedding Collection
+POST {{baseUrl}}/products/collections/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Wedding Collection",
+    "code": "WED2024",
+    "description": "Special designs for weddings",
+    "display_order": 1,
+    "is_active": true
+}
+
+### 5.2 Create Collection - Daily Wear
+POST {{baseUrl}}/products/collections/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Daily Wear",
+    "code": "DAY2024",
+    "description": "Light weight designs for daily use",
+    "display_order": 2,
+    "is_active": true
+}
+
+### 5.3 Create Collection - Festival Special
+POST {{baseUrl}}/products/collections/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Festival Special",
+    "code": "FEST2025",
+    "description": "Special designs for festivals",
+    "display_order": 3,
+    "is_active": true
+}
+
+### 5.4 List All Collections (GET)
+GET {{baseUrl}}/products/collections/
+Authorization: Bearer {{authToken}}
+
+### 5.5 Get Collection Details (GET) - Replace {pk} with collection ID
+GET {{baseUrl}}/products/collections/1/
+Authorization: Bearer {{authToken}}
+
+### 5.6 Add Designs to Collection (POST) - Replace {pk} with collection ID
+POST {{baseUrl}}/products/collections/1/add-designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_ids": [1, 2]
+}
+
+### 5.7 Add More Designs to Collection
+POST {{baseUrl}}/products/collections/1/add-designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_ids": [3, 4]
+}
+
+### 5.8 Check Collection with Designs (GET)
+GET {{baseUrl}}/products/collections/1/
+Authorization: Bearer {{authToken}}
+
+### 5.9 Remove Designs from Collection (POST) - Replace {pk} with collection ID
+POST {{baseUrl}}/products/collections/1/remove-designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_ids": [2]
+}
+
+### 5.10 Verify Designs Removed
+GET {{baseUrl}}/products/collections/1/
+Authorization: Bearer {{authToken}}
+
+### 5.11 Update Collection (PUT) - Replace {pk} with collection ID
+PUT {{baseUrl}}/products/collections/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Wedding Collection 2024",
+    "code": "WED2024",
+    "description": "Premium wedding jewelry collection",
+    "display_order": 1,
+    "is_active": true
+}
+
+### 5.12 Delete Collection (DELETE) - Replace {pk} with collection ID
+DELETE {{baseUrl}}/products/collections/3/
+Authorization: Bearer {{authToken}}
+
+### ====================================================================
+### SECTION 6: INTEGRATION WITH PRICING ENGINE
+### ====================================================================
+
+### 6.1 Calculate Price for Design (using pricing engine)
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 10.0,
+    "net_weight": 9.0
+}
+
+### 6.2 Calculate Price with Accessories Included
+POST {{baseUrl}}/pricing/calculate/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_id": 1,
+    "gross_weight": 10.0,
+    "net_weight": 9.0,
+    "include_accessories": true,
+    "gst_rate_id": 1
+}
+
+### 6.3 Get Price Breakup for Design
+GET {{baseUrl}}/pricing/breakup/1/?weight=10.0
+Authorization: Bearer {{authToken}}
+
+### ====================================================================
+### SECTION 7: ERROR HANDLING TESTS
+### ====================================================================
+
+### 7.1 Try to Create Design with Invalid Type (Should Fail)
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Invalid Design",
+    "jewellery_type": 999,
+    "metal": 1,
+    "weight": 10.0,
+    "purity": "22K"
+}
+
+### 7.2 Try to Create Design with Negative Weight (Should Fail)
+POST {{baseUrl}}/products/designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Invalid Weight",
+    "jewellery_type": 1,
+    "metal": 1,
+    "weight": -5.0,
+    "purity": "22K"
+}
+
+### 7.3 Try to Add Non-existent Accessory to Design (Should Fail)
+POST {{baseUrl}}/products/designs/1/add-accessory/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "accessory_id": 999,
+    "quantity": 1
+}
+
+### 7.4 Try to Add Design to Non-existent Collection (Should Fail)
+POST {{baseUrl}}/products/collections/999/add-designs/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "design_ids": [1]
+}
+
+### 7.5 Try to Create Duplicate Type Code (Should Fail)
+POST {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Another Ring",
+    "code": "RG",
+    "description": "This should fail"
+}
+
+### ====================================================================
+### SECTION 8: SUMMARY STATISTICS
+### ====================================================================
+
+### 8.1 Get Design Summary Stats
+GET {{baseUrl}}/products/designs/?summary=true
+Authorization: Bearer {{authToken}}
+
+### 8.2 Get Types with Design Counts
+GET {{baseUrl}}/products/types/
+Authorization: Bearer {{authToken}}

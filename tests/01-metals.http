@@ -1,0 +1,167 @@
+### ============================================
+### METALS MODULE - COMPLETE TESTING
+### ============================================
+
+@baseUrl = http://localhost:8000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzczNDAzNTE3LCJpYXQiOjE3NzMzMTcxMTcsImp0aSI6IjQ1ZmRkZmIwYjU3MjQ2MGNiZmQ4YmY4NGExYzUxNGQ0IiwidXNlcl9pZCI6IjIifQ.zWbe5fomXxoEVPiqZLcESuneVIgFmLWjeGt0U6E-xLY
+
+### ----------------------------------------------------------------------
+### 1. CREATE METALS (POST /metals/)
+### ----------------------------------------------------------------------
+
+### Create Gold 24K
+POST {{baseUrl}}/metals/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold",
+    "code": "AU24",
+    "metal_type": "PRECIOUS",
+    "purity": "24K",
+    "purity_percentage": 99.9,
+    "unit": "gram",
+    "symbol": "₹",
+    "display_order": 1,
+    "is_active": true
+}
+
+### Create Gold 22K
+POST {{baseUrl}}/metals/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold",
+    "code": "AU22",
+    "metal_type": "PRECIOUS",
+    "purity": "22K",
+    "purity_percentage": 91.67,
+    "unit": "gram",
+    "symbol": "₹",
+    "display_order": 2,
+    "is_active": true
+}
+
+### Create Silver
+POST {{baseUrl}}/metals/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Silver",
+    "code": "AG",
+    "metal_type": "PRECIOUS",
+    "purity": "99.9%",
+    "purity_percentage": 99.9,
+    "unit": "gram",
+    "symbol": "₹",
+    "display_order": 3,
+    "is_active": true
+}
+
+### Create Platinum
+POST {{baseUrl}}/metals/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Platinum",
+    "code": "PT",
+    "metal_type": "PRECIOUS",
+    "purity": "95%",
+    "purity_percentage": 95.0,
+    "unit": "gram",
+    "symbol": "₹",
+    "display_order": 4,
+    "is_active": true
+}
+
+### ----------------------------------------------------------------------
+### 2. LIST ALL METALS (GET /metals/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 3. LIST ONLY ACTIVE METALS (GET /metals/active/)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/active/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 4. GET SINGLE METAL (GET /metals/{id}/)
+### ----------------------------------------------------------------------
+# Replace {id} with actual ID from response above
+GET {{baseUrl}}/metals/1/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 5. UPDATE METAL (PUT /metals/{id}/)
+### ----------------------------------------------------------------------
+PUT {{baseUrl}}/metals/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "name": "Gold",
+    "code": "AU24K",
+    "metal_type": "PRECIOUS",
+    "purity": "24K Pure",
+    "purity_percentage": 99.99,
+    "unit": "gram",
+    "symbol": "₹",
+    "display_order": 1,
+    "is_active": true
+}
+
+### ----------------------------------------------------------------------
+### 6. PARTIAL UPDATE METAL (PATCH /metals/{id}/)
+### ----------------------------------------------------------------------
+PATCH {{baseUrl}}/metals/1/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "display_order": 5
+}
+
+### ----------------------------------------------------------------------
+### 7. FILTER METALS (GET /metals/?is_active=true&metal_type=PRECIOUS)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/?is_active=true&metal_type=PRECIOUS
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 8. SEARCH METALS (GET /metals/?search=Gold)
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/?search=Gold
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 9. SOFT DELETE METAL (DELETE /metals/{id}/)
+### ----------------------------------------------------------------------
+DELETE {{baseUrl}}/metals/3/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 10. VERIFY SOFT DELETE - Metal should be inactive
+### ----------------------------------------------------------------------
+GET {{baseUrl}}/metals/3/
+Authorization: Bearer {{authToken}}
+
+### ----------------------------------------------------------------------
+### 11. CREATE METAL RATE
+### ----------------------------------------------------------------------
+
+POST {{baseUrl}}/metal-rates/
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+    "metal": 1,
+    "rate": 7200,
+    "effective_date": "2026-03-10T08:00:00Z",
+    "source": "manual",
+    "notes": "Today's gold rate"
+}
